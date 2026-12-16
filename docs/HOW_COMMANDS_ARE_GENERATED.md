@@ -25,7 +25,7 @@ flowchart LR
 ## 1. Trace the module
 
 `torch.fx` records every layer call with its output shape
-([`compiler.py` `trace`](../lgaccel/compiler.py#L577)). The PyTorch block has 12 operations:
+([`compiler.py` `trace`](../lgaccel/compiler.py#L545)). The PyTorch block has 12 operations:
 
 ```text
 === 1. FX graph (what torch.fx sees) ===
