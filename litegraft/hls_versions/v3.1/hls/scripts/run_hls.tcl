@@ -1,0 +1,49 @@
+# Vitis HLS 2020.2 -- LiteGRAFT v2 shared-engine accelerator (lg_accel_top)
+# Run from the hls/ directory:
+#   HLS_STEP=csim   vitis_hls -f scripts/run_hls.tcl  # 25 randomised per-op tests
+#   HLS_STEP=csimfull vitis_hls -f scripts/run_hls.tcl  # whole program, ../generated_small
+#   HLS_STEP=csynth vitis_hls -f scripts/run_hls.tcl
+#   HLS_STEP=cosim  vitis_hls -f scripts/run_hls.tcl  # csynth + RTL cosim of whole program (small res)
+#   HLS_STEP=export vitis_hls -f scripts/run_hls.tcl  # after csynth: IP catalog for Vivado
+# generated_small: python3 ../tools/lg_program.py --height 32 --width 96 --out ../generated_small
+set step csim
+if {[info exists ::env(HLS_STEP)]} {set step $::env(HLS_STEP)}
+set proj lg_accel_5ns
+set cf "-std=c++11"
+# absolute path: csim and cosim run from different sub-directories
+set gen [file normalize ../generated_small]
+# full-size C-sim:  HLS_GEN=../generated_full HLS_STEP=csimfull vitis_hls -f scripts/run_hls.tcl
+if {[info exists ::env(HLS_GEN)]} {set gen [file normalize $::env(HLS_GEN)]}
+
+if {$step eq "export"} {
+    open_project $proj
+    open_solution solution1
+    export_design -format ip_catalog -rtl verilog
+    exit
+}
+open_project -reset $proj
+set_top lg_accel_top
+if {$step eq "cosim"} {
+    # LG_COSIM only shrinks the m_axi depths (cosim memory model); RTL is unchanged
+    add_files src/lg_accel.cpp -cflags "$cf -DLG_COSIM"
+} else {
+    add_files src/lg_accel.cpp -cflags $cf
+}
+if {$step eq "cosim"} {
+    add_files -tb tb/tb_full.cpp -cflags "$cf -DLG_COSIM"
+} elseif {$step eq "csimfull"} {
+    add_files -tb tb/tb_full.cpp -cflags $cf
+} else {
+    add_files -tb tb/tb_ops.cpp -cflags $cf
+}
+add_files -tb tb/ref_model.cpp -cflags $cf
+open_solution -reset solution1 -flow_target vivado
+set_part {xczu9eg-ffvb1156-2-e}
+create_clock -period 5.0 -name default
+set_clock_uncertainty 1.35
+config_interface -m_axi_addr64=true -m_axi_alignment_byte_size 32 -m_axi_max_widen_bitwidth 256
+if {$step eq "csim"}     {csim_design}
+if {$step eq "csimfull"} {csim_design -argv $gen}
+if {$step eq "csynth"}   {csynth_design}
+if {$step eq "cosim"}    {csynth_design; cosim_design -rtl verilog -tool xsim -argv $gen}
+exit

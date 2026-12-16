@@ -1,0 +1,16 @@
+119 commands, prm 21209 beats (0.68 MB), arena 2417660 beats (77.4 MB)
+estimated 6.41 M cycles/frame -> 32.1 ms, 31.2 fps @ 200 MHz; DDR 252 MB/frame
+  iter:gru                   1.95 M cycles
+  cnet                       1.21 M cycles
+  fnet_L                     0.82 M cycles
+  fnet_R                     0.82 M cycles
+  iter:motion                0.61 M cycles
+  iter:corr                  0.46 M cycles
+  iter:flow_head             0.25 M cycles
+  iter:interp                0.20 M cycles
+  iter:pool                  0.07 M cycles
+  iter:disp_update           0.03 M cycles
+PW array (512 DSP, 1024 MAC/cycle) utilisation, useful MACs / (cycles x peak):
+  over conv commands :  41.5 %  (5.73 M conv cycles)
+  over whole frame   :  37.1 %  (corr/resize/disp cycles counted as idle)
+  param load + fill/drain overhead:  0.6 % of conv cycles

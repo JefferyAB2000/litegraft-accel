@@ -1,0 +1,121 @@
+== pipelined loops (from module reports)
+  module                       loop                                 IL   II  tgt    trip
+  ep_stage                     EP_LOOP                              14    1    1 0 ~ 175616
+  load_conv_params             LD_DW3                                3    1    1  0 ~ 80
+  load_conv_params             LD_DW7                                2    1    1       7
+  load_conv_params             LD_DWQ                                3    1    1  1 ~ 48
+  load_conv_params             LD_PW                                 3    1    1 16 ~ 1024
+  load_conv_params             LD_EPQ                                3    1    1  1 ~ 24
+  pw_stage                     PW_LOOP                              22    1    1 0 ~ 175616
+  rd_aux_b                     RD_AUXB                               3    1    1 1 ~ 175616
+  rd_aux                       RD_AUX                                3    1    1 1 ~ 175616
+  wr_output                    WR_OUT                                3    1    1 1 ~ 175616
+== clock: target 5.00 ns, estimated 5.538 ns  <-- exceeds 5 ns
+== utilisation: BRAM_18K 796 (44%), DSP 1220 (48%), FF 202524 (37%), LUT 203558 (74%)
+== instances per module in the hierarchy (shared engines must appear once)
+  conv_engine                          1
+  corr_op                              1
+  disp_op                              1
+  dw3_rows                             1
+  dw7_rows                             1
+  dw_stage                             1
+  ep_stage                             1
+  load_conv_params                     1
+  pw_stage                             1
+  rd_aux                               1
+  rd_aux_b                             1
+  rd_input                             1
+  resize_op                            1
+  wr_output                            1
+== scheduler messages
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 10, loop 'DISP_LD'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 4, loop 'DISP_UPD'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RS_LD'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RS_LD1'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 13, loop 'RS_PIX'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RS_WR'
+  WARNING: [HLS 200-880] The II Violation in module 'corr_op' (loop 'CORR_LD'): Unable to enforce a carried dependence constraint (II = 1, distance = 1, offset = 1) between 'store' operation ('rfa_V_add
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 2, Depth = 4, loop 'CORR_LD'
+  WARNING: [HLS 200-880] The II Violation in module 'corr_op' (loop 'CORR_LDL'): Unable to enforce a carried dependence constraint (II = 1, distance = 1, offset = 1) between 'store' operation ('lf_V_add
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 2, Depth = 4, loop 'CORR_LDL'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'CORR_LDD'
+  WARNING: [HLS 200-880] The II Violation in module 'corr_op' (loop 'CORR_PIX'): Unable to enforce a carried dependence constraint (II = 1, distance = 1, offset = 1) between 'store' operation ('crow_V_a
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 2, Depth = 30, loop 'CORR_PIX'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'CORR_WR'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'CORR_WRF'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 2, loop 'LD_DW7'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'LD_DW3'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'LD_DWQ'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'LD_PW'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'LD_EPQ'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RD_BEATS'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 19, loop 'DW3_BEATS'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 1, loop 'VITIS_LOOP_396_4'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 26, loop 'DW7_BEATS'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 22, loop 'PW_LOOP'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RD_AUX'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RD_AUXB'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 14, loop 'EP_LOOP'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'WR_OUT'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 2, loop 'VITIS_LOOP_1080_1'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 10, loop 'DISP_LD'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 4, loop 'DISP_UPD'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RS_LD'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RS_LD1'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 13, loop 'RS_PIX'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RS_WR'
+  WARNING: [HLS 200-880] The II Violation in module 'corr_op' (loop 'CORR_LD'): Unable to enforce a carried dependence constraint (II = 1, distance = 1, offset = 1) between 'store' operation ('rfa_V_add
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 2, Depth = 4, loop 'CORR_LD'
+  WARNING: [HLS 200-880] The II Violation in module 'corr_op' (loop 'CORR_LDL'): Unable to enforce a carried dependence constraint (II = 1, distance = 1, offset = 1) between 'store' operation ('lf_V_add
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 2, Depth = 4, loop 'CORR_LDL'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'CORR_LDD'
+  WARNING: [HLS 200-880] The II Violation in module 'corr_op' (loop 'CORR_PIX'): Unable to enforce a carried dependence constraint (II = 1, distance = 1, offset = 1) between 'store' operation ('crow_V_a
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 2, Depth = 30, loop 'CORR_PIX'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'CORR_WR'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'CORR_WRF'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 2, loop 'LD_DW7'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'LD_DW3'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'LD_DWQ'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'LD_PW'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'LD_EPQ'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RD_BEATS'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 19, loop 'DW3_BEATS'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 1, loop 'VITIS_LOOP_396_4'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 26, loop 'DW7_BEATS'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 22, loop 'PW_LOOP'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RD_AUX'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RD_AUXB'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 14, loop 'EP_LOOP'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'WR_OUT'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 2, loop 'VITIS_LOOP_1080_1'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 10, loop 'DISP_LD'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 4, loop 'DISP_UPD'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RS_LD'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RS_LD1'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 13, loop 'RS_PIX'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RS_WR'
+  WARNING: [HLS 200-880] The II Violation in module 'corr_op' (loop 'CORR_LD'): Unable to enforce a carried dependence constraint (II = 1, distance = 1, offset = 1) between 'store' operation ('rfa_V_add
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 2, Depth = 4, loop 'CORR_LD'
+  WARNING: [HLS 200-880] The II Violation in module 'corr_op' (loop 'CORR_LDL'): Unable to enforce a carried dependence constraint (II = 1, distance = 1, offset = 1) between 'store' operation ('lf_V_add
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 2, Depth = 4, loop 'CORR_LDL'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'CORR_LDD'
+  WARNING: [HLS 200-880] The II Violation in module 'corr_op' (loop 'CORR_PIX'): Unable to enforce a carried dependence constraint (II = 1, distance = 1, offset = 1) between 'store' operation ('crow_V_a
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 2, Depth = 30, loop 'CORR_PIX'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'CORR_WR'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'CORR_WRF'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 2, loop 'LD_DW7'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'LD_DW3'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'LD_DWQ'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'LD_PW'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'LD_EPQ'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RD_BEATS'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 19, loop 'DW3_BEATS'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 1, loop 'VITIS_LOOP_396_4'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 26, loop 'DW7_BEATS'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 22, loop 'PW_LOOP'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RD_AUX'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'RD_AUXB'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 14, loop 'EP_LOOP'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'WR_OUT'
+  INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 2, loop 'VITIS_LOOP_1080_1'
+RESULT: 19 issue(s)

@@ -1,0 +1,20 @@
+{
+  "size": [
+    64,
+    208
+  ],
+  "iters": 3,
+  "hls_engine_equals_ref": true,
+  "tensors_checked": 75,
+  "tensor_mismatches": [],
+  "disparity_mismatches": 0,
+  "disparity_pixels": 832,
+  "corr_shift": 17,
+  "flow_shift": 5,
+  "disp_shift": 4,
+  "feature_scale": 0.043038458336056684,
+  "corr_scale": 0.9483821547235773,
+  "flow_scale_px": 0.125,
+  "delta_scale_px": 0.0625,
+  "mask_scale": 0.11545253363181288
+}

@@ -1,0 +1,217 @@
+// Randomised per-command C-simulation: lg_accel_top vs. ref_model.
+// Covers DW k1/k3/k7, stride 1/2, multi-source concat, odd widths,
+// CO not a multiple of 16/32, every epilogue mode, correlation, resize,
+// disparity update. Exits non-zero on the first mismatch.
+#include "../src/lg_accel.h"
+#include "ref_model.h"
+#include <cstdio>
+#include <cstring>
+#include <cstdlib>
+#include <vector>
+
+static uint32_t rs = 12345;
+static int rnd(int lo, int hi) { rs = rs * 1664525u + 1013904223u; return lo + (int)((rs >> 8) % (uint32_t)(hi - lo + 1)); }
+
+struct Mem {
+  Bytes b;
+  int alloc(int beats) { int base = (int)(b.size() / 32); b.resize(b.size() + (size_t)beats * 32, 0); return base; }
+  void put8(int beat, int byte, int v) { b[(size_t)beat * 32 + byte] = (uint8_t)(int8_t)v; }
+  void put16(int beat, int idx, int v) { int16_t t = (int16_t)v; std::memcpy(&b[(size_t)beat * 32 + idx * 2], &t, 2); }
+  void put32(int beat, int idx, int v) { int32_t t = v; std::memcpy(&b[(size_t)beat * 32 + idx * 4], &t, 4); }
+};
+
+static int tensor(Mem &a, int H, int W, int CG, int nch, int lo = -127, int hi = 127) {
+  const int BW = (W + 1) / 2, base = a.alloc(H * BW * CG);
+  for (int y = 0; y < H; y++)
+    for (int x = 0; x < W; x++)
+      for (int ch = 0; ch < nch; ch++)
+        a.put8(base + (y * BW + x / 2) * CG + ch / 16, (x & 1) * 16 + ch % 16, rnd(lo, hi));
+  return base;
+}
+
+static std::vector<beat_t> to_beats(const Bytes &b) {
+  std::vector<beat_t> v(b.size() / 32);
+  for (size_t i = 0; i < v.size(); i++)
+    for (int j = 0; j < 32; j++) v[i].range(j * 8 + 7, j * 8) = b[i * 32 + j];
+  return v;
+}
+static Bytes to_bytes(const std::vector<beat_t> &v) {
+  Bytes b(v.size() * 32);
+  for (size_t i = 0; i < v.size(); i++)
+    for (int j = 0; j < 32; j++) b[i * 32 + j] = (uint8_t)v[i].range(j * 8 + 7, j * 8);
+  return b;
+}
+
+static int run_compare(const char *name, Mem &prm, Mem &arena, int ncmd) {
+  Bytes ref = arena.b;
+  ref_run(prm.b, ref, ncmd);
+  std::vector<beat_t> p = to_beats(prm.b), a = to_beats(arena.b);
+  int st = -1;
+  lg_accel_top(p.data(), a.data(), a.data(), a.data(), a.data(), ncmd, &st);
+  Bytes got = to_bytes(a);
+  for (size_t i = 0; i < got.size(); i++)
+    if (got[i] != ref[i]) {
+      std::printf("FAIL %s: byte %zu (beat %zu lane %zu) hls=%d ref=%d\n", name, i, i / 32, i % 32,
+                  (int8_t)got[i], (int8_t)ref[i]);
+      return 1;
+    }
+  size_t changed = 0, sat = 0;
+  for (size_t i = 0; i < got.size(); i++)
+    if (got[i] != arena.b[i]) { changed++; if ((int8_t)got[i] == 127 || (int8_t)got[i] == -127) sat++; }
+  std::printf("PASS %-58s (%zu beats, %zu bytes changed, %zu saturated)\n", name, got.size() / 32,
+              changed, sat);
+  return 0;
+}
+
+// Build one CONV command with random parameters. Returns 0 on pass.
+static int test_conv(int H, int W, int k, int st, std::vector<int> scg, int co, int flags,
+                     int aux_mult = 0) {
+  Mem prm, ar;
+  prm.alloc(8);  // command + END
+  int cmd[LG_CMD_WORDS] = {0};
+  int cgi = 0;
+  for (int c : scg) cgi += c;
+  const int cgo = (co + 15) / 16, co32 = (co + 31) / 32;
+  const int Ho = (H - 1) / st + 1, Wo = (W - 1) / st + 1;
+  cmd[C_OP] = LG_OP_CONV; cmd[C_H] = H; cmd[C_W] = W; cmd[C_K] = k; cmd[C_STRIDE] = st;
+  cmd[C_CGI] = cgi; cmd[C_NSRC] = (int)scg.size(); cmd[C_CO] = co;
+  for (size_t s = 0; s < scg.size(); s++) {
+    cmd[C_SRC0 + s] = tensor(ar, H, W, scg[s], k == 7 ? 3 : scg[s] * 16);
+    cmd[C_SRCCG0 + s] = scg[s];
+  }
+  const int gru = (flags >> LG_F_GRU_SHIFT) & 3;
+  if ((flags & LG_F_AUX_ADD) || gru == LG_GRU_R) cmd[C_AUXA] = tensor(ar, Ho, Wo, cgo, cgo * 16);
+  if (gru == LG_GRU_Q) {
+    cmd[C_AUXA] = tensor(ar, Ho, Wo, cgo, cgo * 16, 0, 127);  // z
+    cmd[C_AUXB] = tensor(ar, Ho, Wo, cgo, cgo * 16, -16, 16); // h
+  }
+  cmd[C_DST] = ar.alloc(Ho * ((Wo + 1) / 2) * cgo);
+  if (gru == LG_GRU_Q && rnd(0, 1)) cmd[C_DST] = cmd[C_AUXB];  // in-place hidden update
+  cmd[C_FLAGS] = flags; cmd[C_DWSHIFT] = 16; cmd[C_EPSHIFT] = 16; cmd[C_AUXMULT] = aux_mult;
+  // params
+  int nb = 0;
+  if (k == 3) nb += cgi * 5;
+  if (k == 7) nb += 7;
+  if (k != 1) nb += cgi * 3;
+  nb += co32 * cgi * 16 + cgo * 3;
+  const int pb = prm.alloc(nb);
+  cmd[C_PRM] = pb;
+  for (int i = 0; i < nb * 32; i++) prm.b[(size_t)pb * 32 + i] = (uint8_t)(int8_t)rnd(-127, 127);
+  int p = pb + (k == 3 ? cgi * 5 : (k == 7 ? 7 : 0));
+  if (k != 1) {
+    for (int g = 0; g < cgi; g++)
+      for (int l = 0; l < 16; l++) {
+        prm.put16(p + g, l, rnd(-250, 250));
+        prm.put32(p + cgi + 2 * g + l / 8, l % 8, rnd(-200000, 200000));
+      }
+    p += cgi * 3;
+  }
+  p += co32 * cgi * 16;
+  const int act = (flags >> LG_F_ACT_SHIFT) & 3;
+  int eps = (act == LG_ACT_HSIG || act == LG_ACT_HTANH) ? 24 : 16;
+  if (aux_mult == 1) { eps = 8; cmd[C_AUXMULT] = 256; }   // exercise the shift-8 path
+  cmd[C_EPSHIFT] = eps;
+  for (int g = 0; g < cgo; g++)
+    for (int l = 0; l < 16; l++) {
+      prm.put16(p + g, l, eps == 24 ? rnd(-12800, 12800) : (eps == 16 ? rnd(-200, 200) : rnd(-1, 1)));
+      prm.put32(p + cgo + 2 * g + l / 8, l % 8, rnd(-300000, 300000));
+    }
+  std::memcpy(&prm.b[0], cmd, 128);
+  char name[160];
+  std::snprintf(name, sizeof name, "conv H%d W%d k%d s%d cgi%d(%zu src) co%d flags0x%x", H, W, k, st,
+                cgi, scg.size(), co, flags);
+  return run_compare(name, prm, ar, 2);
+}
+
+static int test_corr(int H, int W) {
+  Mem prm, ar;
+  prm.alloc(8);
+  int cmd[LG_CMD_WORDS] = {0};
+  cmd[C_OP] = LG_OP_CORR; cmd[C_H] = H; cmd[C_W] = W;
+  cmd[C_SRC0] = tensor(ar, H, W, 4, 64, -40, 40);
+  cmd[C_SRC0 + 1] = tensor(ar, H, W, 4, 64, -40, 40);
+  const int DB = (W + 7) / 8;
+  cmd[C_AUXA] = ar.alloc(H * DB);
+  for (int y = 0; y < H; y++)
+    for (int x = 0; x < W; x++) ar.put32(cmd[C_AUXA] + y * DB + x / 8, x % 8, rnd(-W * 256 - 700, 700));
+  const int BW = (W + 1) / 2;
+  cmd[C_DST] = ar.alloc(H * BW * 2);
+  cmd[C_X0] = ar.alloc(H * BW);
+  cmd[C_X1] = 13; cmd[C_X2] = 6;
+  std::memcpy(&prm.b[0], cmd, 128);
+  char name[96];
+  std::snprintf(name, sizeof name, "corr H%d W%d", H, W);
+  return run_compare(name, prm, ar, 2);
+}
+
+static int test_resize(int ih, int iw, int oh, int ow, int cg) {
+  Mem prm, ar;
+  prm.alloc(8);
+  int cmd[LG_CMD_WORDS] = {0};
+  cmd[C_OP] = LG_OP_RESIZE; cmd[C_H] = ih; cmd[C_W] = iw; cmd[C_CGI] = cg;
+  cmd[C_SRC0] = tensor(ar, ih, iw, cg, cg * 16);
+  cmd[C_DST] = ar.alloc(oh * ((ow + 1) / 2) * cg);
+  cmd[C_X0] = oh; cmd[C_X1] = ow;
+  const int yd = oh > 1 ? oh - 1 : 1, xd = ow > 1 ? ow - 1 : 1;
+  cmd[C_X2] = (ih - 1) * 256 / yd; cmd[C_X3] = (ih - 1) * 256 % yd;
+  cmd[C_X4] = (iw - 1) * 256 / xd; cmd[C_X5] = (iw - 1) * 256 % xd;
+  std::memcpy(&prm.b[0], cmd, 128);
+  char name[96];
+  std::snprintf(name, sizeof name, "resize %dx%d -> %dx%d cg%d", ih, iw, oh, ow, cg);
+  return run_compare(name, prm, ar, 2);
+}
+
+static int test_disp(int H, int W) {
+  Mem prm, ar;
+  prm.alloc(8);
+  int cmd[LG_CMD_WORDS] = {0};
+  cmd[C_OP] = LG_OP_DISP; cmd[C_H] = H; cmd[C_W] = W;
+  cmd[C_SRC0] = tensor(ar, H, W, 1, 1);
+  const int DB = (W + 7) / 8;
+  cmd[C_AUXA] = cmd[C_DST] = ar.alloc(H * DB);
+  for (int y = 0; y < H; y++)
+    for (int x = 0; x < W; x++) ar.put32(cmd[C_AUXA] + y * DB + x / 8, x % 8, rnd(-50000, 50000));
+  cmd[C_X1] = 4;
+  std::memcpy(&prm.b[0], cmd, 128);
+  char name[96];
+  std::snprintf(name, sizeof name, "disp H%d W%d", H, W);
+  return run_compare(name, prm, ar, 2);
+}
+
+int main() {
+  int f = 0;
+  const int RELU = LG_ACT_RELU << LG_F_ACT_SHIFT, HSIG = LG_ACT_HSIG << LG_F_ACT_SHIFT;
+  const int HTANH = LG_ACT_HTANH << LG_F_ACT_SHIFT;
+  const int GR = LG_GRU_R << LG_F_GRU_SHIFT, GQ = LG_GRU_Q << LG_F_GRU_SHIFT;
+  // encoder-like
+  f |= test_conv(9, 14, 3, 1, {1}, 8, RELU);
+  f |= test_conv(9, 14, 3, 1, {2}, 24, RELU);
+  f |= test_conv(10, 14, 3, 2, {2}, 32, RELU);
+  f |= test_conv(7, 13, 3, 2, {3}, 48, 0);
+  f |= test_conv(9, 14, 1, 2, {2}, 32, 0);
+  f |= test_conv(8, 13, 1, 1, {2}, 64, 0);
+  f |= test_conv(11, 16, 7, 1, {1}, 24, RELU);
+  f |= test_conv(9, 15, 7, 1, {1}, 48, RELU);
+  f |= test_conv(9, 14, 3, 1, {2}, 24, LG_F_RELU_PRE | LG_F_AUX_ADD | RELU, 300);
+  f |= test_conv(7, 9, 3, 1, {3}, 40, HTANH);
+  // GRU-like with concatenated sources
+  f |= test_conv(6, 9, 3, 1, {3, 3, 3}, 40, HSIG);
+  f |= test_conv(6, 9, 3, 1, {3, 3, 3}, 40, HSIG | GR);
+  f |= test_conv(6, 9, 3, 1, {3, 3, 3}, 40, HTANH | GQ);
+  f |= test_conv(5, 10, 3, 1, {3, 6, 1, 3, 3}, 40, HTANH | GQ);
+  // motion / head
+  f |= test_conv(6, 10, 1, 1, {2}, 48, RELU);
+  f |= test_conv(6, 10, 3, 1, {6}, 94, RELU);
+  f |= test_conv(6, 10, 3, 1, {3}, 96, RELU);
+  f |= test_conv(6, 10, 3, 1, {6}, 2, 0);
+  // pooling-like stride 2 on odd width
+  f |= test_conv(6, 9, 3, 2, {3}, 40, 0);
+  f |= test_conv(7, 10, 3, 1, {2}, 24, LG_F_AUX_ADD, 1);
+  f |= test_corr(3, 20);
+  f |= test_corr(2, 14);
+  f |= test_resize(3, 5, 6, 10, 3);
+  f |= test_resize(4, 7, 7, 14, 3);
+  f |= test_disp(3, 13);
+  std::printf(f ? "SOME TESTS FAILED\n" : "ALL TESTS PASSED\n");
+  return f;
+}

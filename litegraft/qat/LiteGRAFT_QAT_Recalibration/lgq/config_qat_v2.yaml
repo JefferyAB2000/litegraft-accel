@@ -1,0 +1,34 @@
+# Integer-forward STE QAT for LiteGRAFT v2 on the v3.2 accelerator.
+# Paths are relative to the 3dmiles-software repository root.
+checkpoint: checkpoints/lite-graft-dw-pw-2levels-radius4-3iter_200k_Steps_11302026_v2/lite-graft-dw-pw-2levels-radius4-3iter_200k_Steps_11302026_v2.pth
+ranges: lite_graft_activation_ranges_v2.json          # from calibrate_ranges.py on THIS checkpoint
+model_cfg: config_dw_pw_osc.yaml                      # the training YAML (dataset paths, crop, aug)
+model_module: core.graft_stereo_dw_pw_v2
+output: LiteGRAFT_QAT_Recalibration/runs/v2_int8_ste_001  # must be new/empty for every run
+
+training_source: kitti_completion   # KITTI training split via core.datasets_v2; or a TRAINING archive .zip
+crop: [224, 784]                    # must equal image_size in model_cfg
+batch_size: 2
+num_workers: 4
+iterations: 3
+steps: 2000
+learning_rate: 0.00001
+weight_decay: 0.00001
+loss_gamma: 0.9
+grad_clip: 1.0
+device: cuda
+seed: 310
+
+print_freq: 20
+save_freq: 200
+probe_samples: lite_graft_calibration.zip   # 8 TRAINING pairs with GT, fixed probe only
+probe_examples: 8
+
+# Fixed-point shifts: leave unset to derive from the ranges file (recommended).
+# corr_shift: 17
+# flow_shift: 6
+# disp_shift: 4
+
+wandb_mode: disabled                # online | offline | disabled
+wandb_project: stereo-ascend-vitis
+run_name: LiteGRAFT-v2-INT8-STE-QAT

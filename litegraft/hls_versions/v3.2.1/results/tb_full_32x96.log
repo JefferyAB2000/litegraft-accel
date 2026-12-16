@@ -1,0 +1,3 @@
+program: 120 commands (incl. END), prm 21209 beats, arena 42288 beats
+ref: 119 cmds in 0.2s, hls: status=119 in 20.5s
+PASS: HLS top == reference on all 1353216 arena bytes, FNV64 9a7e19024d56efd0

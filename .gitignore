@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+generated*/
+.pytest_cache/
+# Vitis HLS run directories
+lg_accel_*ns/

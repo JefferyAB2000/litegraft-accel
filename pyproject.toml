@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lgaccel"
+version = "0.1.0"
+description = "PyTorch -> command compiler and bit-exact simulator for the LiteGRAFT shared DW/PW INT8 FPGA engine"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.22"]
+
+[project.optional-dependencies]
+torch = ["torch>=2.0", "torchvision"]
+test = ["pytest", "torch>=2.0", "torchvision"]
+
+[tool.setuptools.packages.find]
+include = ["lgaccel*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

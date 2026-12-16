@@ -1,0 +1,60 @@
+PW array (512 DSP, 1024 MAC/cycle) utilisation, useful MACs / (cycles x peak):
+  over conv commands :  41.5 %  (5.73 M conv cycles)
+  over whole frame   :  37.1 %  (corr/resize/disp cycles counted as idle)
+  param load + fill/drain overhead:  0.6 % of conv cycles
+  command                           cycles    bound  PW util lane fill    ovh
+  cnet.conv1                        175798 epilogue     7.0%     14.1%   0.1%
+  cnet.layer1.conv1                 180100  dw/load    54.8%     56.2%   0.1%
+  cnet.layer1.conv2                 180100  dw/load    54.8%     56.2%   0.1%
+  cnet.layer2.downsample            178492  dw/load    18.4%     75.0%   0.1%
+  cnet.layer2.conv1                 178912  dw/load    18.4%     75.0%   0.1%
+  cnet.layer2.conv2                  46260  dw/load    94.9%    100.0%   0.4%
+  cnet.layer3.downsample             45471  dw/load    30.2%     62.5%   0.5%
+  cnet.layer3.conv1                  45695  dw/load    30.0%     62.5%   0.5%
+  cnet.layer3.conv2                  33207       pw    51.6%     52.1%   0.8%
+  cnet.outputs08.0                   33207       pw    51.6%     52.1%   0.8%
+  cnet.outputs08.1                   33207       pw    51.6%     52.1%   0.8%
+  cnet.layer4.downsample             17391  dw/load    29.6%     62.5%   1.5%
+  cnet.layer4.conv1                  17574  dw/load    29.3%     62.5%   1.6%
+  cnet.layer4.conv2                   8511       pw    72.5%     75.0%   3.3%
+  cnet.outputs16.0                    8511       pw    60.5%     62.5%   3.3%
+  cnet.outputs16.1                    8511       pw    60.5%     62.5%   3.3%
+  cnet.layer5.downsample              4707  dw/load    32.8%     73.5%   5.4%
+  cnet.layer5.conv1                   4818  dw/load    32.0%     73.5%   5.8%
+  cnet.layer5.conv2                   2379       pw    64.9%     73.5%  11.7%
+  cnet.outputs32.0                    2379       pw    54.1%     61.3%  11.7%
+  cnet.outputs32.1                    2379       pw    54.1%     61.3%  11.7%
+  fnet_L.conv1                       92739  dw/load     4.4%      4.7%   0.2%
+  fnet_L.layer1.0.conv1              91481  dw/load    12.0%     12.5%   0.2%
+  fnet_L.layer1.0.conv2              91481  dw/load    12.0%     12.5%   0.2%
+  fnet_L.layer1.1.conv1              91481  dw/load    12.0%     12.5%   0.2%
+  fnet_L.layer1.1.conv2              91481  dw/load    12.0%     12.5%   0.2%
+  fnet_L.layer2.0.downsample         90665  dw/load     6.1%     25.0%   0.2%
+  fnet_L.layer2.0.conv1              90881  dw/load     6.0%     25.0%   0.2%
+  fnet_L.layer2.0.conv2              23889  dw/load    45.9%     50.0%   0.7%
+  fnet_L.layer2.1.conv1              23889  dw/load    45.9%     50.0%   0.7%
+  fnet_L.layer2.1.conv2              23889  dw/load    45.9%     50.0%   0.7%
+  fnet_L.layer3.0.downsample         23468  dw/load    23.4%    100.0%   0.7%
+  fnet_L.layer3.0.conv1              23586  dw/load    23.3%    100.0%   0.8%
+  fnet_L.layer3.0.conv2              12268  dw/load    89.5%    100.0%   1.7%
+  fnet_L.layer3.1.conv1              12268  dw/load    89.5%    100.0%   1.7%
+  fnet_L.layer3.1.conv2              12268  dw/load    89.5%    100.0%   1.7%
+  fnet_L.conv2                       22178       pw    99.0%    100.0%   1.0%
+  it0.pool16                          4818  dw/load    22.2%     51.0%   5.8%
+  it0.gru32.z                         6819       pw    47.2%     51.0%   7.6%
+  it0.gru32.r                         6819       pw    47.2%     51.0%   7.6%
+  it0.gru32.q                         6819       pw    47.2%     51.0%   7.6%
+  it0.pool08                         17574  dw/load    24.4%     52.1%   1.6%
+  it0.gru16.z                        33567       pw    51.1%     52.1%   1.9%
+  it0.gru16.r                        33567       pw    51.1%     52.1%   1.9%
+  it0.gru16.q                        33567       pw    51.1%     52.1%   1.9%
+  it0.motion.convc1                  22175       pw    41.8%     42.2%   1.0%
+  it0.motion.convc2                  33207       pw    74.4%     75.0%   0.8%
+  it0.motion.convf1                  16665 epilogue     6.2%      9.4%   1.2%
+  it0.motion.convf2                  33207       pw    74.4%     75.0%   0.8%
+  it0.motion.conv                    99288       pw    97.4%     97.9%   0.5%
+  it0.gru08.z                       176415       pw    52.5%     52.7%   0.5%
+  it0.gru08.r                       176415       pw    52.5%     52.7%   0.5%
+  it0.gru08.q                       176415       pw    52.5%     52.7%   0.5%
+  it0.flow_head.conv1                49728       pw    82.8%     83.3%   0.7%
+  it0.flow_head.conv2                35097  dw/load     5.9%      6.2%   0.8%

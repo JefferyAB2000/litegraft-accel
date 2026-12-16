@@ -1,0 +1,77 @@
+
+****** Vitis HLS - High-Level Synthesis from C, C++ and OpenCL v2020.2 (64-bit)
+  **** SW Build 3064766 on Wed Nov 18 09:12:47 MST 2020
+  **** IP Build 3064653 on Wed Nov 18 14:17:31 MST 2020
+    ** Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
+
+source /local/scratch/asareboateng.1/Vitis_HLS/2020.2/scripts/vitis_hls/hls.tcl -notrace
+INFO: [HLS 200-10] Running '/local/scratch/asareboateng.1/Vitis_HLS/2020.2/bin/unwrapped/lnx64.o/vitis_hls'
+INFO: [HLS 200-10] For user 'asareboateng.1' on host 'ece-d01179736s.coeit.osu.edu' (Linux_x86_64 version 4.18.0-553.186.1.el8_10.x86_64) on Tue Dec 15 14:44:21 EST 2026
+INFO: [HLS 200-10] On os "Red Hat Enterprise Linux release 8.10 (Ootpa)"
+INFO: [HLS 200-10] In directory '/local/scratch/asareboateng.1/hls_work/V3_3/hls_v33/hls'
+Sourcing Tcl script 'scripts/run_hls.tcl'
+INFO: [HLS 200-1510] Running: open_project -reset lg_accel_5ns 
+INFO: [HLS 200-10] Creating and opening project '/local/scratch/asareboateng.1/hls_work/V3_3/hls_v33/hls/lg_accel_5ns'.
+INFO: [HLS 200-1510] Running: set_top lg_accel_top 
+INFO: [HLS 200-1510] Running: add_files src/lg_accel.cpp -cflags -std=c++11 
+INFO: [HLS 200-10] Adding design file 'src/lg_accel.cpp' to the project
+INFO: [HLS 200-1510] Running: add_files -tb tb/tb_ops.cpp -cflags -std=c++11 
+INFO: [HLS 200-10] Adding test bench file 'tb/tb_ops.cpp' to the project
+INFO: [HLS 200-1510] Running: add_files -tb tb/ref_model.cpp -cflags -std=c++11 
+INFO: [HLS 200-10] Adding test bench file 'tb/ref_model.cpp' to the project
+INFO: [HLS 200-1510] Running: open_solution -reset solution1 -flow_target vivado 
+INFO: [HLS 200-10] Creating and opening solution '/local/scratch/asareboateng.1/hls_work/V3_3/hls_v33/hls/lg_accel_5ns/solution1'.
+INFO: [HLS 200-10] Cleaning up the solution database.
+WARNING: [HLS 200-40] No /local/scratch/asareboateng.1/hls_work/V3_3/hls_v33/hls/lg_accel_5ns/solution1/solution1.aps file found.
+INFO: [HLS 200-1505] Using flow_target 'vivado'
+Resolution: For help on HLS 200-1505 see www.xilinx.com/cgi-bin/docs/rdoc?v=2020.2;t=hls+guidance;d=200-1505.html
+INFO: [HLS 200-1510] Running: set_part xczu9eg-ffvb1156-2-e 
+INFO: [HLS 200-10] Setting target device to 'xczu9eg-ffvb1156-2-e'
+INFO: [HLS 200-1510] Running: create_clock -period 5.0 -name default 
+INFO: [SYN 201-201] Setting up clock 'default' with a period of 5ns.
+INFO: [HLS 200-1510] Running: set_clock_uncertainty 1.35 
+INFO: [SYN 201-201] Setting up clock 'default' with an uncertainty of 1.35ns.
+INFO: [HLS 200-1510] Running: config_compile -pipeline_style stp 
+INFO: [HLS 200-1510] Running: config_interface -m_axi_addr64=true -m_axi_alignment_byte_size 32 -m_axi_max_widen_bitwidth 256 
+INFO: [HLS 200-1510] Running: csim_design 
+INFO: [SIM 211-2] *************** CSIM start ***************
+INFO: [SIM 211-4] CSIM will launch GCC as the compiler.
+   Compiling ../../../../tb/ref_model.cpp in debug mode
+   Compiling ../../../../tb/tb_ops.cpp in debug mode
+   Compiling ../../../../src/lg_accel.cpp in debug mode
+   Generating csim.exe
+PASS conv H9 W14 k3 s1 cgi1(1 src) co8 flags0x4                 (126 beats, 958 bytes changed, 0 saturated)
+PASS conv H9 W14 k3 s1 cgi2(1 src) co24 flags0x4                (252 beats, 1700 bytes changed, 2 saturated)
+PASS conv H10 W14 k3 s2 cgi2(1 src) co32 flags0x4               (180 beats, 556 bytes changed, 0 saturated)
+PASS conv H7 W13 k3 s2 cgi3(1 src) co48 flags0x0                (195 beats, 1297 bytes changed, 1 saturated)
+PASS conv H9 W14 k1 s2 cgi2(1 src) co32 flags0x0                (166 beats, 1093 bytes changed, 40 saturated)
+PASS conv H8 W13 k1 s1 cgi2(1 src) co64 flags0x0                (336 beats, 6559 bytes changed, 206 saturated)
+PASS conv H11 W16 k7 s1 cgi1(1 src) co24 flags0x4               (264 beats, 2876 bytes changed, 0 saturated)
+PASS conv H9 W15 k7 s1 cgi1(1 src) co48 flags0x4                (288 beats, 2905 bytes changed, 0 saturated)
+PASS conv H9 W14 k3 s1 cgi2(1 src) co24 flags0x7                (378 beats, 2163 bytes changed, 432 saturated)
+PASS conv H7 W9 k3 s1 cgi3(1 src) co40 flags0xc                 (210 beats, 2490 bytes changed, 0 saturated)
+PASS conv H6 W9 k3 s1 cgi9(3 src) co40 flags0x8                 (360 beats, 2587 bytes changed, 6 saturated)
+PASS conv H6 W9 k3 s1 cgi9(3 src) co40 flags0x18                (450 beats, 2569 bytes changed, 0 saturated)
+PASS conv H6 W9 k3 s1 cgi9(3 src) co40 flags0x2c                (540 beats, 2273 bytes changed, 0 saturated)
+PASS conv H5 W10 k3 s1 cgi16(5 src) co40 flags0x2c              (625 beats, 2285 bytes changed, 0 saturated)
+PASS conv H6 W10 k1 s1 cgi2(1 src) co48 flags0x4                (150 beats, 1402 bytes changed, 68 saturated)
+PASS conv H6 W10 k3 s1 cgi6(1 src) co94 flags0x4                (360 beats, 2899 bytes changed, 50 saturated)
+PASS conv H6 W10 k3 s1 cgi3(1 src) co96 flags0x4                (270 beats, 2775 bytes changed, 2 saturated)
+PASS conv H6 W10 k3 s1 cgi6(1 src) co2 flags0x0                 (210 beats, 944 bytes changed, 26 saturated)
+PASS conv H6 W9 k3 s2 cgi3(1 src) co40 flags0x0                 (117 beats, 701 bytes changed, 0 saturated)
+PASS conv H7 W10 k3 s1 cgi2(1 src) co24 flags0x2                (210 beats, 2240 bytes changed, 1970 saturated)
+PASS corr H3 W20                                                (339 beats, 1137 bytes changed, 291 saturated)
+PASS corr H2 W14                                                (158 beats, 530 bytes changed, 97 saturated)
+PASS resize 3x5 -> 6x10 cg3                                     (117 beats, 2867 bytes changed, 0 saturated)
+PASS resize 4x7 -> 7x14 cg3                                     (195 beats, 4676 bytes changed, 2 saturated)
+PASS disp H3 W13                                                (27 beats, 75 bytes changed, 0 saturated)
+PASS ups H3 W13                                                 (243 beats, 1242 bytes changed, 37 saturated)
+PASS ups H4 W16                                                 (360 beats, 2032 bytes changed, 230 saturated)
+PASS ups H1 W3                                                  (23 beats, 91 bytes changed, 1 saturated)
+PASS ups H5 W22                                                 (630 beats, 3520 bytes changed, 208 saturated)
+ALL TESTS PASSED
+The maximum depth reached by any of the 136 hls::stream() instances in the design is 440
+INFO: [SIM 211-1] CSim done with 0 errors.
+INFO: [SIM 211-3] *************** CSIM finish ***************
+INFO: [HLS 200-111] Finished Command csim_design CPU user time: 26.45 seconds. CPU system time: 0.83 seconds. Elapsed time: 26.92 seconds; current allocated memory: 172.581 MB.
+INFO: [Common 17-206] Exiting vitis_hls at Tue Dec 15 14:44:50 2026...

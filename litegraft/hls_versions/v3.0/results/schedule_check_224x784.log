@@ -1,0 +1,35 @@
+schedule: 119 commands, 3 iterations, image 224x784, features 56x196
+  fmap_L       shape (64, 56, 196)    max|ref|    1.4200  rel err 0.00e+00
+  fmap_R       shape (64, 56, 196)    max|ref|    1.4151  rel err 0.00e+00
+  h08_0        shape (40, 56, 196)    max|ref|    0.7279  rel err 0.00e+00
+  h16_0        shape (40, 28, 98)     max|ref|    0.7685  rel err 0.00e+00
+  h32_0        shape (40, 14, 49)     max|ref|    0.7668  rel err 0.00e+00
+  ctx08        shape (40, 56, 196)    max|ref|    0.5157  rel err 0.00e+00
+  ctx16        shape (40, 28, 98)     max|ref|    0.5013  rel err 0.00e+00
+  ctx32        shape (40, 14, 49)     max|ref|    0.4642  rel err 0.00e+00
+  it0.corr     shape (18, 56, 196)    max|ref|   20.0359  rel err 0.00e+00
+  it0.h32      shape (40, 14, 49)     max|ref|    0.4282  rel err 0.00e+00
+  it0.h16      shape (40, 28, 98)     max|ref|    0.4670  rel err 0.00e+00
+  it0.h08      shape (40, 56, 196)    max|ref|    1.0000  rel err 0.00e+00
+  it0.disp     shape (56, 196)        max|ref|    4.5671  rel err 0.00e+00
+  it1.corr     shape (18, 56, 196)    max|ref|   20.1595  rel err 0.00e+00
+  it1.h32      shape (40, 14, 49)     max|ref|    0.5299  rel err 0.00e+00
+  it1.h16      shape (40, 28, 98)     max|ref|    0.7492  rel err 0.00e+00
+  it1.h08      shape (40, 56, 196)    max|ref|    1.0000  rel err 0.00e+00
+  it1.disp     shape (56, 196)        max|ref|    5.3580  rel err 0.00e+00
+  it2.corr     shape (18, 56, 196)    max|ref|   20.0270  rel err 0.00e+00
+  it2.h32      shape (40, 14, 49)     max|ref|    0.4849  rel err 0.00e+00
+  it2.h16      shape (40, 28, 98)     max|ref|    0.8910  rel err 0.00e+00
+  it2.h08      shape (40, 56, 196)    max|ref|    1.0000  rel err 0.00e+00
+  it2.disp     shape (56, 196)        max|ref|    6.1702  rel err 0.00e+00
+  disparity change over iterations: 1.418 px (mean abs)
+  fraction of h08 at hardtanh limits per iteration: 0.08, 0.12, 0.12
+PASS: schedule == reference forward
+sensitivity: each deliberate schedule bug must be detected
+  swap_x_order       detected: final disparity max abs diff 8.877e-03 px
+  drop_relu_pre      detected: final disparity max abs diff 1.093e-01 px
+  stale_h32          detected: final disparity max abs diff 1.102e-02 px
+  pool_after_update  detected: final disparity max abs diff 4.298e-02 px
+  swap_zh            detected: final disparity max abs diff 1.185e+00 px
+  no_ctx             detected: final disparity max abs diff 1.513e-03 px
+  head_wrong_input   detected: final disparity max abs diff 7.993e-01 px
