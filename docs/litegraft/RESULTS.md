@@ -35,3 +35,19 @@ Files: `litegraft/results/QAT_and_EPE/` (`LiteGRAFT_v2_INT8_summary_20261215.zip
 Bit-exactness: the PyTorch integer model (`lgq/intmodel.py`) matches the C++ reference and the HLS
 C-sim at 32x96, 64x208 and 224x784 with the real checkpoint
 (`litegraft/qat/LiteGRAFT_QAT_Recalibration/verification/`).
+
+## v3.3.5 to v3.3.8 (OSU csynth, 5 ns and 4 ns targets)
+| Version | LUT | DSP | Clock est. | Notes |
+|---|---:|---:|---:|---|
+| v3.3.5 | 216.6K (79.0 %) | 1,508 | 3.65 ns | PW 16x48, 4-pixel packing |
+| v3.3.6 | 201.9K (73.7 %) | 1,508 | 3.65 ns | PW DSP chains, adder-free packing |
+| v3.3.7 | 185.9K (67.8 %) | 1,540 | 3.65 ns | epilogue and /127 on DSP |
+| **v3.3.8 @ 5 ns** | **176,134 (64.3 %)** | 1,558 (61.8 %) | 3.65 ns | FF 227,693 (41.5 %), BRAM18K 1,109 (60.8 %) |
+| v3.3.8 @ 4 ns | 179,044 (65.3 %) | 1,558 (61.8 %) | 3.06 ns | FF 245,991 (44.9 %) |
+
+Cosim 32x96: v3.3.4 213,012 cycles, v3.3.8 186,108 cycles (PASS, -12.6 %).
+Full-size cosim 224x784 (v3.3.4, OSC): **6,996,444 cycles = 28.6 fps @ 200 MHz**, 4 % above the model.
+v3.3.8 model: 4.91M cycles = 40.7 fps @ 200 MHz / 50.9 @ 250 MHz; projected with the measured
+offset ~39 / ~49 fps (`litegraft/tools/model_estimates_v338.py`).
+Per-module tables: `litegraft/hls_versions/v3.3.8/RESULTS_v3_3_8.md`; reports:
+`litegraft/results/v3.3.8_csynth/{5ns,4ns}/`.

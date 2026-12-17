@@ -69,7 +69,9 @@ static void conv(Ctx &c, const int *cmd) {
   const int CI = cgi * 16;
   const int flags = cmd[C_FLAGS];
   const bool p4i = flags & LG_F_P4I, p4o = flags & LG_F_P4O;
-  const int CIpw = (p4i && p4o) ? 8 : CI;   // full P4: only channels 0..7 exist
+  // P4 input: only channels 0..7 exist. At stride 2 (normal out) DW lanes
+  // 8..15 carry don't-care data; the contract is zero PW rows 8..15.
+  const int CIpw = p4i ? 8 : CI;
   // gather input (concatenated sources, channel = 16*group + lane)
   std::vector<int8_t> x((size_t)CI * H * W);
   {

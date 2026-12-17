@@ -1,0 +1,21 @@
+module,level,DSP48,LUT,FF,BRAM18K
+"Conv engine (DW/PW/epilogue)",part,1309,116331,160909,442
+"DW stage (3x3 + 7x7 rows)",sub,380,51763,70468,196
+"PW stage (16x48 MAC array)",sub,769,32210,61097,0
+"Epilogue stage",sub,160,25879,19768,0
+"Stream readers/writer + FIFOs",sub,0,6479,9576,246
+"Correlation",part,146,22302,32374,142
+"Upsampler",part,24,18065,19188,154
+"Front end",sub,0,6016,6430,12
+"Subpixel lanes",sub,18,1913,2238,0
+"Divider",sub,6,1911,2202,4
+"Output assembly",sub,0,2616,1848,0
+"DDR readers/writer, buffers, FIFOs",sub,0,5609,6470,138
+"Resize",part,66,5786,3690,46
+"Disparity update",part,8,3555,3896,0
+"Param loader + glue",part,5,13005,25934,325
+"Conv param loader",sub,0,2066,11789,0
+"AXI masters + control",sub,0,6108,4897,108
+"Weight buffers (DW/PW/epilogue)",sub,0,288,2304,217
+"Top-level FSM + misc",sub,5,4543,6944,0
+Total,total,1558,179044,245991,1109

@@ -9,7 +9,7 @@ from conftest import ROOT
 from lgaccel import Program
 from lgaccel.models import litegraft_schedule as S
 
-ORIG = os.path.join(ROOT, 'litegraft', 'hls_versions', 'v3.3.5', 'hls_v335', 'tools', 'lg_program.py')
+ORIG = os.path.join(ROOT, 'litegraft', 'hls_versions', 'v3.3.8', 'hls_v338', 'tools', 'lg_program.py')
 
 
 def _orig():

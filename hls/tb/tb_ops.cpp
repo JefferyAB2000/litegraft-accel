@@ -158,6 +158,16 @@ static int test_conv(int H, int W, int k, int st, std::vector<int> scg, int co, 
       for (int j = 0; j < 4; j++) cp8(q + 1 + l / 8, (l % 8) * 4 + j, q + 1, ((l - 8) % 8) * 4 + j);
     }
   }
+  if (p4i && !p4o) {
+    // P4 in, stride 2: PW input rows 8..15 must be zero (DW lanes 8..15 don't-care)
+    int q = pb + (k == 3 ? 5 : 0) + (k != 1 ? 3 : 0);
+    for (int og = 0; og < co32; og++)
+      for (int o = 0; o < LG_OL; o++)
+        for (int i = 8; i < 16; i++) {
+          int bi = o * 16 + i;
+          prm.b[(size_t)(q + og * LG_PW_WB + bi / 32) * 32 + bi % 32] = 0;
+        }
+  }
   std::memcpy(&prm.b[0], cmd, 128);
   char name[160];
   std::snprintf(name, sizeof name, "conv H%d W%d k%d s%d cgi%d(%zu src) co%d flags0x%x", H, W, k, st,
@@ -165,13 +175,13 @@ static int test_conv(int H, int W, int k, int st, std::vector<int> scg, int co, 
   return run_compare(name, prm, ar, 2);
 }
 
-static int test_corr(int H, int W) {
+static int test_corr(int H, int W, int amp = 40, int cshift = -1) {
   Mem prm, ar;
   prm.alloc(8);
   int cmd[LG_CMD_WORDS] = {0};
   cmd[C_OP] = LG_OP_CORR; cmd[C_H] = H; cmd[C_W] = W;
-  cmd[C_SRC0] = tensor(ar, H, W, 4, 64, -40, 40);
-  cmd[C_SRC0 + 1] = tensor(ar, H, W, 4, 64, -40, 40);
+  cmd[C_SRC0] = tensor(ar, H, W, 4, 64, -amp, amp);
+  cmd[C_SRC0 + 1] = tensor(ar, H, W, 4, 64, -amp, amp);
   const int DB = (W + 7) / 8;
   cmd[C_AUXA] = ar.alloc(H * DB);
   for (int y = 0; y < H; y++)
@@ -179,7 +189,7 @@ static int test_corr(int H, int W) {
   const int BW = (W + 1) / 2;
   cmd[C_DST] = ar.alloc(H * BW * 2);
   cmd[C_X0] = ar.alloc(H * BW);
-  cmd[C_X1] = 13; cmd[C_X2] = 6;
+  cmd[C_X1] = cshift >= 0 ? cshift : 13; cmd[C_X2] = 6;
   std::memcpy(&prm.b[0], cmd, 128);
   char name[96];
   std::snprintf(name, sizeof name, "corr H%d W%d", H, W);
@@ -286,6 +296,8 @@ int main() {
   f |= test_conv(7, 12, 3, 1, {2}, 8, P4O | RELU);
   f |= test_corr(3, 20);
   f |= test_corr(2, 14);
+  f |= test_corr(3, 18, 127, 12);   // full INT8 range (dot products near 2^20)
+  f |= test_corr(3, 18, 127, 18);
   f |= test_resize(3, 5, 6, 10, 3);
   f |= test_resize(4, 7, 7, 14, 3);
   f |= test_disp(3, 13);

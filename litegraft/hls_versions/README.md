@@ -1,10 +1,12 @@
 # HLS versions
 
-**Latest: `v3.3.5/`** (PW 16x48, 4-pixel packing; C-sim bit-exact, csynth pending). **Last synthesized and co-simulated: `v3.3.4/`.** Older versions are kept for the history and for comparison.
+**Latest: `v3.3.8/`** (64.3 % LUT, 3.65 ns, cosim PASS; results in `v3.3.8/RESULTS_v3_3_8.md`). **Last synthesized and co-simulated: `v3.3.4/`.** Older versions are kept for the history and for comparison.
 What changed in each version and why: `../../docs/litegraft/OPTIMIZATIONS.md`.
 
 | Folder | Contents | Status |
 |---|---|---|
+| `v3.3.8/` | `hls_v338/` HLS source, tools, docs (`docs/OPTIMIZATION_LOG.md`); `RESULTS_v3_3_8.md` | LUT 64.3 %, DSP 61.8 %, 3.65 ns (3.06 ns @ 4 ns), II = 1, cosim 32x96 PASS |
+| `v3.3.6/`, `v3.3.7/` | LUT-recovery steps after v3.3.5 (PW DSP chains, epilogue on DSP) | 73.7 % / 67.8 % LUT |
 | `v3.3.5/` | `hls_v335/` HLS source, tools, docs; `OPTIMIZATION_LOG_v3_3_5.md` | 40.7 fps modelled @ 200 MHz, C-sim bit-exact |
 | `v3.3.4/` | `hls_v33/` HLS source, testbenches, scripts, tools, docs; `lgq_ups/ups_int.py` golden upsampler model; `evaluate_epe_ups.py` | LUT 68 %, DSP 50 %, 3.65 ns, II = 1, cosim PASS |
 | `v3.3.2/`, `v3.3.3/` | intermediate upsampler / LUT-recovery packages; `v3_3_1_lut_breakdown.txt` and `v3_3_2_ups_lut_breakdown.txt` led to the dw7 and UPS fixes | Superseded |

@@ -48,8 +48,8 @@ was written by hand, one layer at a time.
 | `lgaccel.hw` | `HwConfig`: every engine limit in one place, parsed from `lg_accel.h` |
 | `lgaccel.models.litegraft` | Reusable LiteGRAFT PyTorch blocks: `SeparableConv2d`, `ResidualBlock`, `BasicEncoder`, `MultiBasicEncoder` |
 | `lgaccel.models.litegraft_schedule` | The hand-written full stereo schedule (encoders, ConvGRU x3, motion encoder, flow head, CORR, UPS) |
-| `hls/` | The current engine (v3.3.5) HLS source, C++ reference model and testbenches |
-| `litegraft/` | The whole project history: every HLS version v3.0 to v3.3.5, QAT/INT8 calibration, OSU synthesis/cosim reports, paper figures |
+| `hls/` | The current engine (v3.3.8) HLS source, C++ reference model and testbenches |
+| `litegraft/` | The whole project history: every HLS version v3.0 to v3.3.8, QAT/INT8 calibration, OSU synthesis/cosim reports, paper figures |
 
 ## Results at a glance
 
@@ -60,19 +60,32 @@ was written by hand, one layer at a time.
 | Baseline (per-layer engines) | 362K (132 %) | 3,080 (122 %) | ~98 MHz | n/a | n/a | did not fit |
 | v3.2 shared engine | 205K (75 %) | 1,220 (48 %) | 3.65 ns | 6.58M | ~30 | cosim PASS (112x392) |
 | **v3.3.4** (+ convex upsampler) | **187,583 (68 %)** | **1,252 (50 %)** | **3.65 ns** | 6.72M | ~29 | **cosim PASS, trained weights** |
-| v3.3.5 (PW 16x48, 4-px packing) | csynth pending | ~1,500 (est.) | pending | **4.91M** | **40.7** (50.9 @ 250 MHz) | C-sim bit-exact |
+| v3.3.5 (PW 16x48, 4-px packing) | 216.6K (79.0 %) | 1,508 | 3.65 ns | 4.91M | 40.7 | C-sim bit-exact |
+| v3.3.6 (unbroken PW DSP chains, adder-free packing) | 201.9K (73.7 %) | 1,508 | 3.65 ns | 4.91M | 40.7 | C-sim bit-exact |
+| v3.3.7 (epilogue + /127 on DSP) | 185.9K (67.8 %) | 1,540 | 3.65 ns | 4.91M | 40.7 | C-sim bit-exact |
+| **v3.3.8 @ 5 ns** (correlation trims) | **176,134 (64.3 %)** | **1,558 (61.8 %)** | **3.65 ns** | **4.91M** | **40.7** (~39 projected) | **cosim PASS 32x96** (186,108 cycles, −12.6 % vs v3.3.4) |
+| **v3.3.8 @ 4 ns** | 179,044 (65.3 %) | 1,558 (61.8 %) | **3.06 ns** | 4.91M | **50.9 @ 250 MHz** (~49 projected) | csynth |
+
+Full-size check: the **v3.3.4 224x784 RTL cosim measured 6,996,444 cycles** (28.6 fps @ 200 MHz,
+4 % above the model). Cycles and fps for v3.3.5+ are from the cycle model; "projected" adds that
+measured 4 % ([`litegraft/tools/model_estimates_v338.py`](litegraft/tools/model_estimates_v338.py)).
 
 **Accuracy** (100 held-out pairs, EPE in px): FP32 **0.372** &middot; INT8 PTQ 0.475 &middot;
 **INT8 after QAT 0.404** &middot; + hardware integer upsampler 0.404.
 
 <p align="center">
-<img src="litegraft/figures/3_charts_utilization_EPE/litegraft_v334_utilization_plot.png" width="48%" alt="v3.3.4 utilization">
-<img src="litegraft/figures/3_charts_utilization_EPE/litegraft_v334_epe_plot.png" width="48%" alt="EPE per iteration">
+<img src="litegraft/figures/6_v3.3.8/litegraft_v338_5ns_utilization_plot.png" width="48%" alt="v3.3.8 utilization">
+<img src="litegraft/figures/6_v3.3.8/litegraft_v338_lut_history.png" width="48%" alt="LUT and fps by version">
+</p>
+<p align="center">
+<img src="litegraft/figures/3_charts_utilization_EPE/litegraft_v334_epe_plot.png" width="60%" alt="EPE per iteration">
 </p>
 
 Full numbers: [`docs/litegraft/RESULTS.md`](docs/litegraft/RESULTS.md) &middot; every optimization and why:
 [`docs/litegraft/OPTIMIZATIONS.md`](docs/litegraft/OPTIMIZATIONS.md) and
-[`OPTIMIZATION_LOG_v3_3_5.md`](litegraft/hls_versions/v3.3.5/OPTIMIZATION_LOG_v3_3_5.md).
+[`OPTIMIZATION_LOG_v3_3_5.md`](litegraft/hls_versions/v3.3.5/OPTIMIZATION_LOG_v3_3_5.md) &middot; **v3.3.8 results and
+per-module utilization: [`RESULTS_v3_3_8.md`](litegraft/hls_versions/v3.3.8/RESULTS_v3_3_8.md)** &middot; csynth reports:
+[`litegraft/results/v3.3.8_csynth/`](litegraft/results/v3.3.8_csynth).
 
 ## Compile your own PyTorch model
 
@@ -175,13 +188,14 @@ lgaccel/                  the Python library
   hw.py  isa.py  layout.py
   models/litegraft.py            reusable LiteGRAFT PyTorch blocks
   models/litegraft_schedule.py   hand-written full stereo schedule
-hls/                      current engine (v3.3.5): src/, tb/, scripts/
+hls/                      current engine (v3.3.8): src/, tb/, scripts/
 examples/                 mobile_unet.py (non-LiteGRAFT network, end to end)
 tests/                    pytest: regression, simulator vs C++, compiler vs hand schedule, HLS C-sim
 docs/                     COMPILER.md, ISA.md, ROADMAP.md, litegraft/{ARCHITECTURE,OPTIMIZATIONS,RESULTS}.md
 litegraft/
   model/                  LiteGRAFT v2 reference PyTorch model (core/*.py)
-  hls_versions/           v3.0, v3.1, v3.2, v3.2.1, v3.3.2, v3.3.3, v3.3.4, v3.3.5 (full sources)
+  hls_versions/           v3.0 ... v3.3.8 (full sources of every version)
+  tools/                  model_estimates_v338.py (cycles / fps for any resolution, cosim-calibrated)
   qat/                    integer model, calibration, QAT trainer, HLS exporter, FP32 checkpoint
   results/                OSU csynth / cosim / check_ii reports, QAT and EPE results
   figures/                architecture diagrams, utilization and EPE charts (PNG + SVG + scripts)
@@ -198,7 +212,10 @@ litegraft/
 | v3.3 / v3.3.1 | convex 4x upsampler opcode (UPS), 4-stage dataflow | EPE unchanged; 86 % LUT |
 | v3.3.2 / v3.3.3 | UPS trims; dw7 weight unpack unrolled (was 1568-bit shifters since v3.2) | 69 % LUT |
 | **v3.3.4** | single UPS write site, DSP reciprocal divider | **68 % LUT, 50 % DSP, 3.65 ns, cosim PASS with trained weights** |
-| v3.3.5 | PW 16x32 -> 16x48, 4-pixel x 8-channel beats for thin layers, 250 MHz option | 40.7 fps @ 200 MHz modelled, C-sim bit-exact |
+| v3.3.5 | PW 16x32 -> 16x48, 4-pixel x 8-channel beats for thin layers, 250 MHz option | 40.7 fps @ 200 MHz modelled, but 79 % LUT |
+| v3.3.6 | one unbroken DSP cascade per PW output, shared 4-px routing, adder-free DSP packing | 73.7 % LUT |
+| v3.3.7 | 24-bit epilogue on one DSP48E2, exact /127 reciprocal on DSP, stem and PW trims | 67.8 % LUT |
+| **v3.3.8** | correlation: unsigned shifts, shift-register buffer, 22/36-bit datapath | **64.3 % LUT, 3.65 ns (3.06 ns @ 4 ns), cosim PASS, ~39-49 fps projected** |
 | **lgaccel 0.1** | generator becomes a library; **PyTorch compiler**, bit-exact simulator | byte-identical to the v3.3.5 generator |
 
 Each version folder under [`litegraft/hls_versions/`](litegraft/hls_versions) is the complete
@@ -208,7 +225,7 @@ package as it was built and run.
 
 `pytest tests` (18 tests; the C++ ones need `AP_INCLUDE` pointing at the ap_int headers):
 
-- **Regression**: the library back end regenerates the original v3.3.5 `lg_program.py` output
+- **Regression**: the library back end regenerates the original v3.3.8 `lg_program.py` output
   **byte for byte** (32x96, 64x208, 224x784; with and without 4-pixel packing and the upsampler).
 - **Simulator**: `lgaccel.sim` equals the C++ reference model on every arena byte of the full
   LiteGRAFT program (CONV with GRU modes, CORR, RESIZE, DISP, UPS).
